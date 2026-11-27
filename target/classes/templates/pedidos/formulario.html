@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Novo Pedido</title>
+</head>
+<body>
+<h1>Novo Pedido</h1>
+<form th:action="@{/pedidos}" th:object="${pedido}" method="post">
+    <div>
+        <label>Mesa:
+            <input type="number" th:field="*{mesa}">
+        </label>
+        <span th:if="${#fields.hasErrors('mesa')}" th:errors="*{mesa}"></span>
+    </div>
+    <br />
+
+    <table border="1">
+        <thead>
+        <tr>
+            <th>Produto</th><th>Descrição</th><th>Quantidade</th><th></th>
+        </tr>
+        </thead>
+        <tbody id="itens">
+        <tr class="item" th:each="item, i: *{itens}">
+            <td>
+                <select th:field="*{itens[__${i.index}__].produtoId}">
+                    <option value="">Selecione</option>
+                    <option th:each="p: ${produtos}" th:value="${p.id}" th:text="${p.nome}"></option>
+                </select>
+                <span th:if="${#fields.hasErrors('itens[__${i.index}__].produtoId')}"
+                      th:errors="*{itens[__${i.index}__].produtoId}"></span>
+            </td>
+            <td>
+                <input type="text" th:field="*{itens[__${i.index}__].descricao}" placeholder="Ex: sem cebola">
+            </td>
+            <td>
+                <input type="number" th:field="*{itens[__${i.index}__].quantidade}">
+                <span th:if="${#fields.hasErrors('itens[__${i.index}__].quantidade')}"
+                      th:errors="*{itens[__${i.index}__].quantidade}"></span>
+            </td>
+            <td>
+                <button type="button" onclick="removerItem(this)">Remover</button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <span th:if="${#fields.hasErrors('itens')}" th:errors="*{itens}"></span>
+    <br />
+    <button type="button" onclick="adicionarItem()">+ Adicionar item</button>
+    <br /><br />
+
+    <div>
+        <button type="submit">Registrar pedido</button>
+        <a th:href="@{/pedidos}">Ir para o mural</a>
+    </div>
+</form>
+
+<script>
+    function adicionarItem() {
+        const tabela = document.getElementById("itens");
+        const nova = tabela.querySelector("tr.item").cloneNode(true);
+        nova.querySelectorAll("select, input").forEach(campo => campo.value = "");
+        nova.querySelectorAll("span").forEach(span => span.remove());
+        tabela.appendChild(nova);
+        renumerar();
+    }
+
+    function removerItem(botao) {
+        const tabela = document.getElementById("itens");
+        if (tabela.querySelectorAll("tr.item").length > 1) {
+            botao.closest("tr").remove();
+            renumerar();
+        }
+    }
+
+    function renumerar() {
+        document.querySelectorAll("#itens tr.item").forEach((linha, indice) => {
+            linha.querySelectorAll("select, input").forEach(campo => {
+                campo.name = campo.name.replace(/\[\d+\]/, "[" + indice + "]");
+                campo.id = campo.name;
+            });
+        });
+    }
+</script>
+</body>
+</html>

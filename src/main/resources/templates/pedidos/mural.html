@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="10">
+    <title>Mural de Pedidos</title>
+</head>
+<body>
+<h1>Mural de Pedidos</h1>
+<a th:href="@{/pedidos/novo}">Novo Pedido</a>
+<br /><br />
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th><th>Mesa</th><th>Itens</th>
+        <th>Data/Hora</th><th>Status</th><th>Ações</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:if="${pedidos.isEmpty()}">
+        <td colspan="6">Nenhum pedido no momento.</td>
+    </tr>
+    <tr th:each="p: ${pedidos}">
+        <td th:text="${p.id}"></td>
+        <td th:text="${p.mesa}"></td>
+        <td>
+            <div th:each="item: ${p.itens}">
+                <span th:text="${item.quantidade} + 'x ' + ${item.produto.nome}"></span>
+                <span th:if="${item.descricao != null and !item.descricao.isEmpty()}"
+                      th:text="'(' + ${item.descricao} + ')'"></span>
+            </div>
+        </td>
+        <td th:text="${#temporals.format(p.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+        <td th:text="${p.status.descricao}"></td>
+        <td>
+            <form th:action="@{/pedidos/{id}/status(id=${p.id})}" method="post" style="display:inline">
+                <select name="status">
+                    <option th:each="s: ${statusMural}" th:value="${s}" th:text="${s.descricao}"
+                            th:selected="${s == p.status}"></option>
+                </select>
+                <button type="submit">Alterar</button>
+            </form>
+            <a th:href="@{/pedidos/{id}/cancelar(id=${p.id})}">Cancelar</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Consultar pedidos retirados e cancelados</h2>
+<form th:action="@{/pedidos}" method="get">
+    <label>Status:
+        <select name="status">
+            <option value="">Todos</option>
+            <option th:each="s: ${statusFiltro}" th:value="${s}" th:text="${s.descricao}"
+                    th:selected="${s == filtroStatus}"></option>
+        </select>
+    </label>
+    <label>Mesa:
+        <input type="number" name="mesa" th:value="${filtroMesa}">
+    </label>
+    <label>Data:
+        <input type="date" name="data" th:value="${filtroData}">
+    </label>
+    <button type="submit">Filtrar</button>
+    <a th:href="@{/pedidos}">Limpar</a>
+</form>
+<br />
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th><th>Mesa</th><th>Itens</th>
+        <th>Data/Hora</th><th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:if="${historico.isEmpty()}">
+        <td colspan="5">Nenhum pedido encontrado.</td>
+    </tr>
+    <tr th:each="p: ${historico}">
+        <td th:text="${p.id}"></td>
+        <td th:text="${p.mesa}"></td>
+        <td>
+            <div th:each="item: ${p.itens}">
+                <span th:text="${item.quantidade} + 'x ' + ${item.produto.nome}"></span>
+                <span th:if="${item.descricao != null and !item.descricao.isEmpty()}"
+                      th:text="'(' + ${item.descricao} + ')'"></span>
+            </div>
+        </td>
+        <td th:text="${#temporals.format(p.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+        <td th:text="${p.status.descricao}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
